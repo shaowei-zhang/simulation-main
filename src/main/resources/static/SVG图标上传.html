@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>元件图标库 · SVG 上传</title>
+<style>
+  :root{
+    --bg:#080a13;
+    --panel:rgba(255,255,255,.045);
+    --panel-2:rgba(255,255,255,.07);
+    --border:rgba(255,255,255,.09);
+    --text:#e8eaff;
+    --muted:#8b90b5;
+    --violet:#8b5cf6;
+    --blue:#2f6bff;
+    --red:#ef3b5c;
+    --thermal:#ff6b35;
+    --electric:#2f6bff;
+    --line:#8b5cf6;
+    --pipe:#14b8a6;
+    --ok:#2dd4a7;
+    --err:#ff5d7a;
+    --radius:18px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 500px at 12% -10%, rgba(139,92,246,.28), transparent 60%),
+      radial-gradient(800px 460px at 92% 0%, rgba(47,107,255,.22), transparent 55%),
+      radial-gradient(700px 520px at 55% 110%, rgba(239,59,92,.14), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  ::selection{background:rgba(139,92,246,.45)}
+
+  header{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    padding:16px 28px;
+    background:rgba(8,10,19,.72);
+    border-bottom:1px solid var(--border);
+    backdrop-filter:blur(18px);
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:650;letter-spacing:.4px}
+  .brand .logo{
+    width:34px;height:34px;border-radius:11px;
+    background:linear-gradient(135deg,var(--violet),var(--blue) 55%,var(--red));
+    box-shadow:0 0 22px rgba(139,92,246,.5);
+    display:grid;place-items:center;
+  }
+  .brand .logo svg{width:19px;height:19px}
+  .brand small{display:block;font-size:11px;font-weight:400;color:var(--muted);letter-spacing:.6px}
+  .api-box{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .api-box input{
+    width:220px;padding:8px 12px;border-radius:10px;
+    background:rgba(255,255,255,.05);border:1px solid var(--border);outline:none;
+  }
+  .api-box input:focus{border-color:rgba(139,92,246,.6);box-shadow:0 0 0 3px rgba(139,92,246,.15)}
+
+  main{max-width:1360px;margin:0 auto;padding:26px 28px 70px;display:flex;flex-direction:column;gap:24px}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.025));
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:0 24px 70px rgba(0,0,0,.35);
+    backdrop-filter:blur(14px);
+    padding:24px;
+  }
+  .card h2{margin:0 0 4px;font-size:17px;font-weight:650}
+  .card .sub{color:var(--muted);font-size:12.5px;margin-bottom:20px}
+
+  .editor-grid{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:24px}
+  @media (max-width:1020px){.editor-grid{grid-template-columns:1fr}}
+
+  .field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+  .field label{font-size:12.5px;color:var(--muted);letter-spacing:.3px}
+  .field input[type=text],.field input[type=number],.field select,.field textarea,.field input[type=color]{
+    width:100%;padding:11px 13px;border-radius:12px;
+    background:rgba(255,255,255,.05);
+    border:1px solid var(--border);
+    outline:none;transition:border-color .18s,box-shadow .18s;
+  }
+  .field textarea{resize:vertical;min-height:64px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.6}
+  .field input:focus,.field select:focus,.field textarea:focus{
+    border-color:rgba(139,92,246,.65);
+    box-shadow:0 0 0 3px rgba(139,92,246,.15);
+  }
+  .field select option{background:#141726;color:var(--text)}
+  .field input[type=color]{height:44px;padding:5px;cursor:pointer}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .check{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);margin:4px 0 18px;user-select:none}
+  .check input{width:16px;height:16px;accent-color:var(--violet)}
+
+  .btn{
+    border:none;border-radius:12px;padding:12px 18px;font-weight:600;font-size:13.5px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .15s,box-shadow .15s,opacity .15s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-primary{
+    width:100%;color:#fff;
+    background:linear-gradient(135deg,var(--violet),var(--blue) 55%,#d92d55);
+    box-shadow:0 12px 34px rgba(88,80,255,.35);
+  }
+  .btn-primary:hover:not(:disabled){box-shadow:0 14px 42px rgba(88,80,255,.5)}
+  .btn-ghost{
+    background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);
+  }
+  .btn-ghost:hover{background:rgba(255,255,255,.1)}
+  .btn-danger{background:rgba(239,59,92,.14);color:#ff8ca1;border:1px solid rgba(239,59,92,.25);padding:6px 10px;border-radius:9px;font-size:11.5px}
+
+  .preview-panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .preview-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .preview-head b{color:var(--text);font-weight:600}
+  .canvas-box{
+    position:relative;
+    border-radius:16px;
+    border:1px dashed rgba(255,255,255,.14);
+    background:
+      linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/22px 22px,
+      linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/22px 22px,
+      radial-gradient(circle at 50% 40%,rgba(139,92,246,.14),transparent 62%),
+      rgba(6,8,16,.55);
+    min-height:300px;
+    display:grid;place-items:center;
+    overflow:hidden;
+  }
+  .canvas{position:relative;width:min(100%,420px);cursor:crosshair;background:#fff;border-radius:8px}
+  .canvas svg{width:100%;height:100%;display:block;pointer-events:none}
+  .canvas .dot{
+    position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;
+    background:linear-gradient(135deg,var(--violet),var(--red));
+    color:#fff;font-size:10px;font-weight:700;
+    display:grid;place-items:center;
+    box-shadow:0 0 0 3px rgba(139,92,246,.25),0 0 14px rgba(139,92,246,.7);
+    pointer-events:none;
+  }
+  .canvas-empty{color:var(--muted);font-size:13px;text-align:center;padding:30px;line-height:1.9}
+  .canvas-empty .big{font-size:34px;display:block;margin-bottom:6px;opacity:.65}
+
+  .ep-panel{border-top:1px solid var(--border);padding-top:14px}
+  .ep-title{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-bottom:10px}
+  .ep-title span{color:var(--muted);font-size:12px}
+  .ep-list{display:flex;flex-direction:column;gap:8px;max-height:190px;overflow:auto;padding-right:2px}
+  .ep-item{
+    display:grid;    grid-template-columns:26px minmax(90px,1fr) 70px 70px 92px 80px 50px;gap:6px;align-items:center;
+    background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:11px;padding:7px 9px;
+  }
+  .ep-index{
+    width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:700;
+    background:linear-gradient(135deg,var(--violet),var(--red));color:#fff;
+  }
+  .ep-item input,.ep-item select{
+    width:100%;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05);
+    border:1px solid var(--border);outline:none;font-size:12px;
+  }
+  .ep-item input:focus,.ep-item select:focus{border-color:rgba(139,92,246,.6)}
+  .ep-item select option{background:#141726}
+  .ep-coord{font-size:10.5px;color:var(--muted);grid-column:2/7;margin-top:-2px}
+  .ep-empty{color:var(--muted);font-size:12px;text-align:center;padding:12px;border:1px dashed var(--border);border-radius:11px}
+
+  .upload-workbench{display:grid;grid-template-columns:minmax(320px,390px) minmax(0,1fr);gap:20px}
+  .upload-form{min-width:0}
+  .drop-zone{
+    border:1px dashed rgba(139,92,246,.55);border-radius:14px;padding:20px 16px;
+    text-align:center;background:rgba(139,92,246,.06);cursor:pointer;transition:background .18s,border-color .18s;
+  }
+  .drop-zone:hover,.drop-zone.drag-over{border-color:var(--violet);background:rgba(139,92,246,.13)}
+  .drop-zone .drop-icon{font-size:26px;margin-bottom:5px}
+  .drop-zone p{margin:0;font-size:13px;font-weight:600}
+  .drop-zone small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+  .file-info{display:none;margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(45,212,167,.08);color:#8ff3d8;font-size:11px;word-break:break-all}
+  .file-info.visible{display:block}
+  .category-controls{display:flex;gap:8px;align-items:flex-start}
+  .category-controls select{flex:1;min-width:0}
+  .category-add{display:none;grid-template-columns:1fr auto;gap:8px;margin-top:-5px;margin-bottom:12px}
+  .category-add.visible{display:grid}
+  .category-add input{min-width:0;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--border);outline:none}
+  .property-title{display:flex;align-items:center;justify-content:space-between;margin:18px 0 9px;font-size:13px}
+  .property-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+  .property-tools .btn{padding:7px 10px;font-size:11px}
+  .property-json-field{margin:10px 0 8px}
+  .property-json-field textarea{min-height:110px}
+  .property-json-actions{display:flex;justify-content:flex-end;margin-bottom:10px}
+  .property-json-actions .btn{padding:8px 14px}
+  .property-sample{margin-bottom:10px;color:var(--muted);font-size:11px}
+  .property-sample summary{cursor:pointer}
+  .property-sample pre{
+    max-height:150px;overflow:auto;white-space:pre-wrap;word-break:break-all;
+    padding:10px;border-radius:9px;background:rgba(0,0,0,.24);border:1px solid var(--border);
+    color:#cfd2e8;font:10.5px/1.5 ui-monospace,Consolas,monospace;
+  }
+  .property-list{display:flex;flex-direction:column;gap:8px}
+  .property-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 78px 36px;gap:6px;align-items:center}
+  .property-row input,.property-row select{
+    min-width:0;width:100%;padding:7px 8px;border-radius:8px;
+    background:rgba(255,255,255,.05);border:1px solid var(--border);outline:none;font-size:11px;
+  }
+  .property-row .property-unit{width:100%;grid-column:1;grid-row:2}
+  .property-row .property-canvas{grid-column:2/4;grid-row:2;display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);white-space:nowrap}
+  .property-row .property-canvas input{width:14px;height:14px;accent-color:var(--violet)}
+  .property-row > .btn-danger{grid-column:4;grid-row:1}
+  .property-empty{padding:10px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed var(--border);border-radius:9px}
+  .editor-actions{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .editor-actions .check{margin:0 auto 0 0;font-size:11px}
+  .editor-actions .btn-primary{width:auto}
+  .preview-panel{min-width:0}
+  .definition-output{margin-top:18px;border-top:1px solid var(--border);padding-top:14px}
+  .output-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .output-head b{font-size:13px}
+  .output-head .btn{padding:6px 9px;font-size:11px}
+  .output-head .output-spacer{flex:1}
+  .json-preview{
+    max-height:190px;overflow:auto;white-space:pre-wrap;word-break:break-all;
+    padding:12px;border-radius:10px;background:rgba(0,0,0,.24);border:1px solid var(--border);
+    color:#cfd2e8;font:11px/1.55 ui-monospace,Consolas,monospace;
+  }
+  @media (max-width:1020px){.upload-workbench{grid-template-columns:1fr}}
+  @media (max-width:600px){
+    .property-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 72px 36px}
+    .ep-item{grid-template-columns:24px minmax(72px,1fr) 56px 56px 76px 62px 44px;gap:4px;padding:6px}
+    .editor-actions{flex-wrap:wrap}
+  }
+
+  .lib-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .lib-head h2{margin:0}
+  .lib-head .count{font-size:12px;color:var(--muted);background:rgba(255,255,255,.06);padding:4px 10px;border-radius:999px}
+  .lib-head .btn{margin-left:auto}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .tab{
+    padding:8px 15px;border-radius:999px;font-size:12.5px;
+    background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--muted);
+    transition:all .18s;
+  }
+  .tab:hover{color:var(--text);border-color:rgba(139,92,246,.4)}
+  .tab.active{
+    color:#fff;border-color:transparent;
+    background:linear-gradient(135deg,rgba(139,92,246,.9),rgba(47,107,255,.85));
+    box-shadow:0 8px 24px rgba(88,80,255,.3);
+  }
+  .group{margin-bottom:26px}
+  .group:last-child{margin-bottom:0}
+  .group-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .group-head .dot{width:8px;height:8px;border-radius:50%;background:var(--violet);box-shadow:0 0 10px currentColor}
+  .group-head h3{margin:0;font-size:14px;font-weight:600}
+  .group-head span{font-size:11.5px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px}
+  .comp{
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    border:1px solid var(--border);border-radius:16px;padding:14px;
+    transition:transform .18s,border-color .18s,box-shadow .18s;cursor:pointer;
+  }
+  .comp:hover{transform:translateY(-3px);border-color:rgba(139,92,246,.5);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+  .comp .icon{
+    height:96px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px;
+    background:#f5f6fa;
+    border:1px solid rgba(255,255,255,.12);
+    overflow:hidden;
+  }
+  .comp .icon img{width:70px;height:70px;object-fit:contain;display:block}
+  .comp .nm{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .comp .kd{font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .comp .ds{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+  .comp .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .pill{font-size:10.5px;color:var(--muted);background:rgba(255,255,255,.055);border:1px solid var(--border);padding:3px 8px;border-radius:999px}
+  .empty-lib{text-align:center;color:var(--muted);font-size:13px;padding:34px;border:1px dashed var(--border);border-radius:14px}
+
+  #toast{
+    position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);
+    padding:11px 18px;border-radius:12px;font-size:13px;
+    background:rgba(20,24,40,.96);border:1px solid var(--border);
+    box-shadow:0 16px 50px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:99;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.ok{border-color:rgba(45,212,167,.45);color:#8ff3d8}
+  #toast.err{border-color:rgba(255,93,122,.45);color:#ffadbd}
+  .spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5"/><path d="M12 12v10"/>
+      </svg>
+    </span>
+    <div>元件图标库<small>SVG UPLOAD · COMPONENT CATALOG</small></div>
+  </div>
+  <div class="api-box">
+    <span>API</span>
+    <input id="apiBase" placeholder="http://10.100.23.42:9401">
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>元件上传与定义</h2>
+    <div class="sub">上传或拖入 SVG，定义元件分类、端点和功能参数，然后保存到 component_catalog。</div>
+
+    <div class="upload-workbench">
+      <div class="upload-form">
+        <div class="drop-zone" id="dropZone" role="button" tabindex="0">
+          <div class="drop-icon">⇧</div>
+          <p>点击选择或拖拽 SVG 文件到此处</p>
+          <small>支持 .svg 文件</small>
+        </div>
+        <div class="file-info" id="fileInfo"></div>
+        <input type="file" id="file" accept=".svg,image/svg+xml" hidden>
+
+        <div class="row-2">
+          <div class="field">
+            <label>显示名称 name *</label>
+            <input type="text" id="name" placeholder="例如 锅炉" autocomplete="off">
+          </div>
+          <div class="field">
+            <label>元件编码 kind *</label>
+            <input type="text" id="kind" placeholder="自动生成，例如 boiler" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label>分类 category *</label>
+          <div class="category-controls">
+            <select id="category"><option value="">从数据库分类中选择</option></select>
+            <button type="button" class="btn btn-ghost" id="toggleCategory">新增分类</button>
+          </div>
+        </div>
+        <div class="category-add" id="categoryAdd">
+          <input type="text" id="newCategory" placeholder="输入分类名称">
+          <button type="button" class="btn btn-ghost" id="addCategory">添加</button>
+        </div>
+        <div class="field">
+          <label>描述 description</label>
+          <textarea id="description" placeholder="元件用途或说明"></textarea>
+        </div>
+        <div class="property-title">
+          <b>功能参数 params</b>
+          <button type="button" class="btn btn-ghost" id="addParam">＋ 添加参数</button>
+        </div>
+        <div class="property-tools">
+          <button type="button" class="btn btn-ghost" id="downloadParamSample">下载示例 JSON</button>
+          <button type="button" class="btn btn-ghost" id="importParams">导入 JSON 文件</button>
+          <input type="file" id="paramFile" accept=".json,application/json" hidden>
+        </div>
+        <details class="property-sample">
+          <summary>查看 JSON 格式示例（根节点为参数数组）</summary>
+          <pre id="paramSample"></pre>
+        </details>
+        <div class="field property-json-field">
+          <label for="paramJsonInput">粘贴功能参数 JSON（根节点为参数数组）</label>
+          <textarea id="paramJsonInput" spellcheck="false" placeholder='[{"name":"P","label":"功率","type":"number","unit":"kW","showOnCanvas":true}]'></textarea>
+        </div>
+        <div class="property-json-actions">
+          <button type="button" class="btn btn-ghost" id="parseParams">解析参数</button>
+        </div>
+        <div class="property-list" id="propertyList">
+          <div class="property-empty">暂无参数，可添加元件属性、功能参数</div>
+        </div>
+
+        <div class="editor-actions">
+          <label class="check">
+            <input type="checkbox" id="overwrite" checked>
+            覆盖同编码元件
+          </label>
+          <button class="btn btn-primary" id="submit">保存到 component_catalog</button>
+        </div>
+      </div>
+
+      <div class="preview-panel">
+        <div class="preview-head">
+          <b>SVG 预览 / 端点</b>
+          <button type="button" class="btn btn-ghost" id="addEndpoint" disabled>＋ 添加端点</button>
+        </div>
+        <div class="canvas-box" id="canvasBox">
+          <div class="canvas-empty" id="canvasEmpty">
+            <span class="big">◇</span>
+            选择 SVG 文件后在此预览
+          </div>
+        </div>
+        <div class="ep-panel">
+          <div class="ep-title">
+            <b>端点 endpoints</b>
+            <span id="epCount">0 个</span>
+          </div>
+          <div class="ep-list" id="epList">
+            <div class="ep-empty">尚未添加端点</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="definition-output">
+      <div class="output-head">
+        <b>元件 JSON 预览</b>
+        <span class="output-spacer"></span>
+        <button type="button" class="btn btn-ghost" id="copyJson">复制 JSON</button>
+        <button type="button" class="btn btn-ghost" id="downloadJson">下载 JSON</button>
+      </div>
+      <pre class="json-preview" id="jsonPreview">上传 SVG 并填写元件信息后生成预览</pre>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="lib-head">
+      <h2>元件图标库</h2>
+      <span class="count" id="totalCount">0</span>
+      <button class="btn btn-ghost" id="refresh">刷新列表</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div id="groups">
+      <div class="empty-lib">加载中…</div>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var CATEGORY_NAMES = {
+    source:'电源', renewable:'新能源', storage:'储能', transformer:'变压器',
+    busbar:'母线', switching:'开关设备', protection:'保护装置', measurement:'测量仪表',
+    control:'控制设备', 'motor-control':'电机控制', compensation:'补偿装置',
+    grounding:'接地装置', passive:'无源元件', load:'负荷',
+    'instrument-transformer':'仪用互感器', fault:'故障设备',
+    thermal:'热能设备', 'thermal-equipment':'热能设备', electric:'电能设备',
+    'power-line':'电力线路', pipeline:'管道', 'simulation-device':'仿真设备',
+    uncategorized:'未分类'
+  };
+
+  var PARAM_SAMPLE = [
+    { name:'P', label:'功率', type:'number', unit:'kW', showOnCanvas:true },
+    { name:'Q', label:'热量', type:'number', unit:'kW', showOnCanvas:false }
+  ];
+
+  var state = {
+    svg:'', viewBox:'0 0 64 64', endpoints:[], params:[], groups:[], customCategories:[],
+    activeCategory:'all', loading:false
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, html){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+  function escapeHtml(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function showToast(msg, type){
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'show ' + (type || '');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(function(){ t.className = ''; }, 2600);
+  }
+  function colorFromString(value){
+    var text = String(value || '');
+    var hue = 0;
+    for (var i = 0; i < text.length; i++) hue = (hue * 31 + text.charCodeAt(i)) % 360;
+    return 'hsl(' + hue + ', 72%, 62%)';
+  }
+  function renderCategoryOptions(){
+    var select = $('category');
+    if (!select) return;
+    var selected = select.value;
+    var seen = {};
+    select.innerHTML = '<option value="">从数据库分类中选择</option>';
+    function add(value, label){
+      if (!value || seen[value]) return;
+      seen[value] = true;
+      var option = document.createElement('option');
+      option.value = value;
+      option.textContent = label && label !== value ? label + ' (' + value + ')' : value;
+      select.appendChild(option);
+    }
+    state.groups.forEach(function(group){ add(group.category, group.categoryName || group.category); });
+    state.customCategories.forEach(function(category){ add(category, category); });
+    if (selected && !seen[selected]) add(selected, selected);
+    select.value = selected;
+  }
+
+  /* ---------------- API ---------------- */
+  var DEFAULT_API_BASE = 'http://10.100.23.42:9401';
+
+  function apiBase(){
+    var v = ($('apiBase').value || '').trim().replace(/\/+$/,'');
+    if (!v) v = DEFAULT_API_BASE;
+    return v;
+  }
+  function normalizeBase(value){
+    return String(value || '').trim().replace(/\/+$/,'');
+  }
+  function initApiBase(){
+    var input = $('apiBase');
+    var query = (new URLSearchParams(location.search)).get('api');
+    var saved = normalizeBase(localStorage.getItem('component_catalog_api'));
+    var legacy = ['http://localhost:8080', 'http://localhost:8085', 'http://127.0.0.1:8080', 'http://127.0.0.1:8085'];
+
+    if (query && query.trim()){
+      saved = normalizeBase(query);
+      localStorage.setItem('component_catalog_api', saved);
+    } else if (legacy.indexOf(saved) >= 0){
+      saved = '';
+    }
+
+    input.value = saved || DEFAULT_API_BASE;
+    localStorage.setItem('component_catalog_api', input.value);
+
+    input.addEventListener('change', function(){
+      input.value = normalizeBase(input.value) || DEFAULT_API_BASE;
+      localStorage.setItem('component_catalog_api', input.value);
+    });
+  }
+  async function request(url, options){
+    var res = await fetch(apiBase() + url, options);
+    var json = await res.json();
+    if (!res.ok || !json.success){
+      var error = new Error(json.message || 'HTTP ' + res.status);
+      error.code = json.code;
+      throw error;
+    }
+    return json.data;
+  }
+
+  /* ---------------- SVG 处理 ---------------- */
+  function extractSvg(text){
+    if (!text) return '';
+    var lower = String(text).toLowerCase();
+    var start = lower.indexOf('<svg');
+    var end = lower.lastIndexOf('</svg>');
+    if (start < 0 || end < 0) return '';
+    return text.slice(start, end + 6);
+  }
+  function sanitizeSvg(svg){
+    return String(svg || '')
+      .replace(/<script[\s\S]*?<\/script>/gi, '')
+      .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
+      .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, '')
+      .replace(/javascript:/gi, '');
+  }
+  function parseViewBox(svg){
+    var m = /viewBox\s*=\s*["']([^"']+)["']/i.exec(svg || '');
+    if (m){
+      var parts = m[1].trim().split(/[\s,]+/).map(Number);
+      if (parts.length === 4 && parts.every(function(n){ return isFinite(n); })){
+        return parts;
+      }
+    }
+    return [0, 0, 64, 64];
+  }
+  function normalizeViewBox(value, svg){
+    var parts = String(value || '').trim().split(/[\s,]+/).map(Number);
+    if (parts.length === 4 && parts.every(function(n){ return isFinite(n); })){
+      return parts.join(' ');
+    }
+    return parseViewBox(svg).join(' ');
+  }
+  var ELECTRICAL_KIND_TERMS = {
+    '不间断电源':'uninterruptible-power-supply', '光伏逆变器':'pv-inverter',
+    '电流互感器':'current-transformer', '电压互感器':'voltage-transformer',
+    '电力变压器':'power-transformer', '负荷开关':'load-break-switch',
+    '高压断路器':'high-voltage-circuit-breaker', '低压断路器':'low-voltage-circuit-breaker',
+    '真空断路器':'vacuum-circuit-breaker', '塑壳断路器':'molded-case-circuit-breaker',
+    '微型断路器':'miniature-circuit-breaker', '交流接触器':'ac-contactor',
+    '直流接触器':'dc-contactor', '三相异步电动机':'three-phase-induction-motor',
+    '异步电动机':'induction-motor', '同步电动机':'synchronous-motor',
+    '主变压器':'main-transformer', '配电变压器':'distribution-transformer',
+    '储能变流器':'energy-storage-converter', '电源模块':'power-supply-module',
+    '电子负载':'electronic-load', '三相电表':'three-phase-energy-meter',
+    '变频器':'variable-frequency-drive', '软启动器':'soft-starter',
+    '电抗器':'reactor', '互感器':'instrument-transformer',
+    '隔离开关':'disconnector', '接地开关':'earthing-switch',
+    '断路器':'circuit-breaker', '电涌保护器':'surge-protective-device',
+    '浪涌保护器':'surge-protective-device', '漏电保护器':'residual-current-device',
+    '发电机组':'generator-set', '风力发电机':'wind-turbine-generator',
+    '光伏组件':'pv-module', '太阳能电池':'solar-cell',
+    '电池储能':'battery-storage', '储能电池':'storage-battery',
+    '开关电源':'switched-mode-power-supply', '系统电源':'grid-source',
+    '双向变流器':'bidirectional-converter', '直流汇流箱':'dc-combiner-box',
+    '电能表':'energy-meter', '功率表':'power-meter', '电压表':'voltmeter',
+    '电流表':'ammeter', '频率表':'frequency-meter', '温度传感器':'temperature-sensor',
+    '压力传感器':'pressure-sensor', '流量计':'flow-meter', '热量表':'heat-meter',
+    '控制柜':'control-cabinet', '配电柜':'distribution-cabinet',
+    '补偿电容器':'compensation-capacitor', '电容器组':'capacitor-bank',
+    '电动机':'electric-motor', '发电机':'generator', '变压器':'transformer',
+    '接触器':'contactor', '继电器':'relay', '熔断器':'fuse',
+    '避雷器':'surge-arrester', '逆变器':'inverter', '整流器':'rectifier',
+    '变流器':'converter', '控制器':'controller', '保护装置':'protection-device',
+    '测量仪表':'measuring-instrument', '母线':'busbar', '母排':'busbar',
+    '电缆':'cable', '电线':'wire', '输电线':'transmission-line',
+    '电力线路':'power-line', '架空线':'overhead-line', '管道':'pipeline',
+    '电源':'power-supply', '电池':'battery', '负荷':'load', '负载':'load',
+    '开关':'switch', '电阻':'resistor', '电容':'capacitor', '电感':'inductor',
+    '二极管':'diode', '晶体管':'transistor', '传感器':'sensor',
+    '测量仪':'meter', '水泵':'water-pump', '风机':'fan', '压缩机':'compressor',
+    '换热器':'heat-exchanger', '锅炉':'boiler', '阀门':'valve', '阀':'valve',
+    '泵':'pump', '端子':'terminal', '接地':'grounding', '电机':'motor',
+    '热泵':'heat-pump', '储能':'energy-storage', '光伏':'photovoltaic',
+    '风电':'wind-power', '燃料电池':'fuel-cell', '能源':'energy'
+  };
+  var ELECTRICAL_KIND_TERMS_ORDERED = Object.keys(ELECTRICAL_KIND_TERMS)
+    .sort(function(a, b){ return b.length - a.length; });
+
+  function kindFromDisplayName(value){
+    var name = String(value || '').trim();
+    var remainder = name;
+    var translated = [];
+    while (remainder){
+      var term = ELECTRICAL_KIND_TERMS_ORDERED.find(function(candidate){
+        return remainder.indexOf(candidate) === 0;
+      });
+      if (term){
+        translated.push(ELECTRICAL_KIND_TERMS[term]);
+        remainder = remainder.slice(term.length);
+        continue;
+      }
+
+      var ascii = /^[A-Za-z0-9]+/.exec(remainder);
+      if (ascii){
+        translated.push(ascii[0].toLowerCase());
+        remainder = remainder.slice(ascii[0].length);
+      } else {
+        remainder = remainder.slice(1);
+      }
+    }
+
+    var kind = translated.join('-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    if (!kind) kind = 'electrical-component';
+    if (!/^[a-z]/.test(kind)) kind = 'component-' + kind;
+    return kind.slice(0, 100);
+  }
+
+  var kindEditedManually = false;
+  function isConnector(category){
+    return category === 'power-line' || category === 'pipeline';
+  }
+
+  /* ---------------- 预览与端点 ---------------- */
+  function renderCanvas(){
+    var box = $('canvasBox');
+    box.innerHTML = '';
+    if (!state.svg){
+      var empty = el('div', 'canvas-empty');
+      empty.innerHTML = '<span class="big">◇</span>选择 SVG 文件后在此预览';
+      box.appendChild(empty);
+      return;
+    }
+
+    var wrap = el('div', 'canvas');
+    var parts = state.viewBox.split(/[\s,]+/).map(Number);
+    wrap.style.aspectRatio = parts[2] + ' / ' + parts[3];
+    wrap.innerHTML = toSvgDocument(state.svg, state.viewBox);
+
+    state.endpoints.forEach(function(ep, index){
+      var dot = el('span', 'dot', String(index + 1));
+      dot.style.left = ((ep.x - parts[0]) / parts[2] * 100) + '%';
+      dot.style.top = ((ep.y - parts[1]) / parts[3] * 100) + '%';
+      dot.title = ep.label + ' (' + ep.x + ', ' + ep.y + ')';
+      wrap.appendChild(dot);
+    });
+
+    wrap.addEventListener('click', function(e){
+      var rect = wrap.getBoundingClientRect();
+      var x = parts[0] + (e.clientX - rect.left) / rect.width * parts[2];
+      var y = parts[1] + (e.clientY - rect.top) / rect.height * parts[3];
+      addEndpoint(Math.round(x * 2) / 2, Math.round(y * 2) / 2);
+    });
+
+    box.appendChild(wrap);
+  }
+
+  function addEndpoint(x, y){
+    state.endpoints.push({
+      id: 'ep-' + Date.now().toString(36),
+      label: '端点' + (state.endpoints.length + 1),
+      type: 'connection',
+      direction: 'auto',
+      x: x, y: y
+    });
+    renderCanvas();
+    renderEndpointList();
+    updateJsonPreview();
+  }
+
+  function renderEndpointList(){
+    var list = $('epList');
+    $('epCount').textContent = state.endpoints.length + ' 个';
+    if (!state.endpoints.length){
+      list.innerHTML = '<div class="ep-empty">尚未添加端点</div>';
+      return;
+    }
+    list.innerHTML = '';
+    state.endpoints.forEach(function(ep, index){
+      var item = el('div', 'ep-item');
+      item.innerHTML =
+        '<span class="ep-index">' + (index + 1) + '</span>' +
+        '<input type="text" data-i="' + index + '" data-f="label" value="' + escapeHtml(ep.label) + '" placeholder="端点名称">' +
+        '<input type="number" data-i="' + index + '" data-f="x" value="' + Number(ep.x) + '" title="X 坐标" step="0.5">' +
+        '<input type="number" data-i="' + index + '" data-f="y" value="' + Number(ep.y) + '" title="Y 坐标" step="0.5">' +
+        '<select data-i="' + index + '" data-f="type">' +
+          '<option value="connection">连接点</option>' +
+          '<option value="inlet">入口</option>' +
+          '<option value="outlet">出口</option>' +
+        '</select>' +
+        '<select data-i="' + index + '" data-f="direction">' +
+          '<option value="auto">自动</option>' +
+          '<option value="up">↑</option>' +
+          '<option value="right">→</option>' +
+          '<option value="down">↓</option>' +
+          '<option value="left">←</option>' +
+        '</select>' +
+        '<button class="btn btn-danger" data-del="' + index + '">删除</button>' +
+        '<span class="ep-coord">坐标与 viewBox 使用相同单位</span>';
+      list.appendChild(item);
+
+      var typeSel = item.querySelector('[data-f="type"]');
+      var dirSel = item.querySelector('[data-f="direction"]');
+      typeSel.value = ep.type;
+      dirSel.value = ep.direction;
+
+      item.querySelectorAll('input,select').forEach(function(input){
+        input.addEventListener('input', function(){
+          var i = Number(input.dataset.i);
+          state.endpoints[i][input.dataset.f] = input.value;
+          if (input.dataset.f === 'x' || input.dataset.f === 'y'){
+            state.endpoints[i][input.dataset.f] = Number(input.value);
+            renderCanvas();
+          }
+          updateJsonPreview();
+        });
+      });
+      item.querySelector('[data-del]').addEventListener('click', function(){
+        state.endpoints.splice(index, 1);
+        renderCanvas();
+        renderEndpointList();
+        updateJsonPreview();
+      });
+    });
+  }
+
+  function renderPropertyList(){
+    var list = $('propertyList');
+    list.innerHTML = '';
+    if (!state.params.length){
+      list.innerHTML = '<div class="property-empty">暂无参数，可添加元件属性、功能参数</div>';
+      return;
+    }
+
+    state.params.forEach(function(param, index){
+      var row = el('div', 'property-row');
+      var name = document.createElement('input');
+      name.type = 'text';
+      name.placeholder = '属性编码';
+      name.value = param.name || '';
+      name.title = '参数名称';
+      var label = document.createElement('input');
+      label.type = 'text';
+      label.placeholder = '显示名称';
+      label.value = param.label || '';
+      label.title = '显示名称';
+      var type = document.createElement('select');
+      [['number','数值'],['string','文本'],['boolean','布尔']].forEach(function(optionData){
+        var option = document.createElement('option');
+        option.value = optionData[0];
+        option.textContent = optionData[1];
+        type.appendChild(option);
+      });
+      type.value = param.type || 'number';
+      var unit = document.createElement('input');
+      unit.type = 'text';
+      unit.className = 'property-unit';
+      unit.placeholder = '单位';
+      unit.value = param.unit || '';
+      var show = document.createElement('label');
+      show.className = 'property-canvas';
+      var checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = Boolean(param.showOnCanvas);
+      show.appendChild(checkbox);
+      show.appendChild(document.createTextNode('画布显示'));
+      var remove = el('button', 'btn btn-danger', '删除');
+      remove.type = 'button';
+      row.append(name, label, type, unit, show, remove);
+      list.appendChild(row);
+
+      [name, label, type, unit].forEach(function(input, fieldIndex){
+        input.addEventListener('input', function(){
+          var fields = ['name','label','type','unit'];
+          state.params[index][fields[fieldIndex]] = input.value;
+          updateJsonPreview();
+        });
+      });
+      checkbox.addEventListener('change', function(){
+        state.params[index].showOnCanvas = checkbox.checked;
+        updateJsonPreview();
+      });
+      remove.addEventListener('click', function(){
+        state.params.splice(index, 1);
+        renderPropertyList();
+        updateJsonPreview();
+      });
+    });
+  }
+
+  function addProperty(){
+    var number = state.params.length + 1;
+    state.params.push({
+      name:'param' + number, label:'参数' + number, type:'number', unit:'', showOnCanvas:false
+    });
+    renderPropertyList();
+    updateJsonPreview();
+  }
+
+  function parseParamsJson(text){
+    var parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (error){
+      throw new Error('JSON 格式错误：' + error.message);
+    }
+    if (!Array.isArray(parsed)) throw new Error('JSON 根节点必须是参数数组');
+
+    var names = Object.create(null);
+    return parsed.map(function(param, index){
+      var position = index + 1;
+      if (!param || typeof param !== 'object' || Array.isArray(param)){
+        throw new Error('第 ' + position + ' 项必须是参数对象');
+      }
+      if (typeof param.name !== 'string' || !param.name.trim()){
+        throw new Error('第 ' + position + ' 项缺少有效的 name');
+      }
+      if (typeof param.label !== 'string' || !param.label.trim()){
+        throw new Error('第 ' + position + ' 项缺少有效的 label');
+      }
+      if (['number','string','boolean'].indexOf(param.type) === -1){
+        throw new Error('第 ' + position + ' 项的 type 仅支持 number、string、boolean');
+      }
+      if (param.unit != null && typeof param.unit !== 'string'){
+        throw new Error('第 ' + position + ' 项的 unit 必须是字符串');
+      }
+      if (param.showOnCanvas != null && typeof param.showOnCanvas !== 'boolean'){
+        throw new Error('第 ' + position + ' 项的 showOnCanvas 必须是布尔值');
+      }
+
+      var name = param.name.trim();
+      if (names[name]) throw new Error('参数编码重复：' + name);
+      names[name] = true;
+      return {
+        name:name,
+        label:param.label.trim(),
+        type:param.type,
+        unit:param.unit || '',
+        showOnCanvas:param.showOnCanvas === true
+      };
+    });
+  }
+
+  function importParamsFile(file){
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var params = parseParamsJson(String(reader.result || ''));
+        state.params = params;
+        $('paramJsonInput').value = JSON.stringify(params, null, 2);
+        renderPropertyList();
+        updateJsonPreview();
+        showToast('已导入 ' + params.length + ' 个功能参数', 'ok');
+      } catch (error){
+        showToast(error.message, 'err');
+      }
+    };
+    reader.onerror = function(){
+      showToast('读取 JSON 文件失败', 'err');
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  /* ---------------- 文件载入 ---------------- */
+  function loadSvgFile(file){
+    if (!file) return;
+    if (!/\.svg$/i.test(file.name) && file.type !== 'image/svg+xml'){
+      showToast('请选择 SVG 文件', 'err');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(){
+      var svg = sanitizeSvg(extractSvg(reader.result));
+      if (!svg){
+        showToast('未识别到 SVG 内容', 'err');
+        return;
+      }
+      state.svg = svg;
+      state.viewBox = parseViewBox(svg).join(' ');
+      state.endpoints = [];
+      state.params = [];
+      renderCanvas();
+      renderEndpointList();
+      renderPropertyList();
+
+      var fileName = file.name.replace(/\.svg$/i, '').trim();
+      if (!$('name').value.trim()) $('name').value = fileName;
+      if (!kindEditedManually) $('kind').value = kindFromDisplayName($('name').value);
+      $('fileInfo').textContent = file.name + ' · ' + (file.size < 1024 ? file.size + ' B' : (file.size / 1024).toFixed(1) + ' KB');
+      $('fileInfo').classList.add('visible');
+      $('addEndpoint').disabled = false;
+      updateJsonPreview();
+      showToast('SVG 已载入，点击画布添加端点', 'ok');
+    };
+    reader.onerror = function(){
+      showToast('读取 SVG 文件失败', 'err');
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  $('dropZone').addEventListener('click', function(){ $('file').click(); });
+  $('dropZone').addEventListener('keydown', function(event){
+    if (event.key === 'Enter' || event.key === ' '){
+      event.preventDefault();
+      $('file').click();
+    }
+  });
+  $('dropZone').addEventListener('dragover', function(event){
+    event.preventDefault();
+    $('dropZone').classList.add('drag-over');
+  });
+  $('dropZone').addEventListener('dragleave', function(){
+    $('dropZone').classList.remove('drag-over');
+  });
+  $('dropZone').addEventListener('drop', function(event){
+    event.preventDefault();
+    $('dropZone').classList.remove('drag-over');
+    loadSvgFile(event.dataTransfer.files && event.dataTransfer.files[0]);
+  });
+  $('file').addEventListener('change', function(event){
+    loadSvgFile(event.target.files && event.target.files[0]);
+  });
+
+  /* ---------------- 保存 ---------------- */
+  function buildCatalog(){
+    var kind = $('kind').value.trim();
+    var name = $('name').value.trim();
+    var category = $('category').value.trim();
+    var description = $('description').value.trim();
+    return {
+      id: kind,
+      name: name,
+      category: category,
+      description: description,
+      viewBox: state.viewBox,
+      svg: state.svg,
+      attributes: { type: isConnector(category) ? 'connector' : 'device' },
+      endpoints: state.endpoints,
+      params: state.params
+    };
+  }
+
+  function updateJsonPreview(){
+    var output = $('jsonPreview');
+    try {
+      output.textContent = JSON.stringify(buildCatalog(), null, 2);
+    } catch (error){
+      output.textContent = '属性 JSON 格式错误：' + error.message;
+    }
+  }
+
+  $('submit').addEventListener('click', async function(){
+    if (state.loading) return;
+
+    var kind = $('kind').value.trim();
+    var name = $('name').value.trim();
+    var category = $('category').value.trim();
+    var description = $('description').value.trim();
+
+    if (!/^[a-z][a-z0-9_-]{0,99}$/.test(kind)){
+      return showToast('kind 需小写字母开头，只能包含小写字母、数字、- 或 _', 'err');
+    }
+    if (!name) return showToast('请填写显示名称', 'err');
+    if (!category) return showToast('请填写分类 category', 'err');
+    if (!state.svg) return showToast('请先选择 SVG 文件', 'err');
+    if (state.params.some(function(param){ return !String(param.name || '').trim() || !String(param.label || '').trim(); })){
+      return showToast('请填写每个参数的编码和显示名称', 'err');
+    }
+    var paramNames = state.params.map(function(param){ return param.name.trim(); });
+    if (new Set(paramNames).size !== paramNames.length){
+      return showToast('参数编码不能重复', 'err');
+    }
+
+    var catalog;
+    try { catalog = buildCatalog(); } catch (e){ return showToast(e.message, 'err'); }
+
+    var form = new FormData();
+    form.append('kind', kind);
+    form.append('name', name);
+    form.append('category', category);
+    if (description) form.append('description', description);
+    form.append('catalog', JSON.stringify(catalog));
+    form.append('overwrite', $('overwrite').checked ? 'true' : 'false');
+    var file = $('file').files && $('file').files[0];
+    if (file) form.append('file', file);
+
+    var btn = this;
+    state.loading = true;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> 保存中…';
+
+    try {
+      await request('/api/component-catalog/upload', { method:'POST', body:form });
+      showToast('已保存到 component_catalog', 'ok');
+      state.customCategories = state.customCategories.filter(function(item){ return item !== category; });
+      await loadCatalog();
+    } catch (err){
+      if (/名称重复|重复命名|duplicate name/i.test(err.message)){
+        alert('出现重复命名：' + err.message);
+      } else {
+        showToast(err.message, 'err');
+      }
+    } finally {
+      state.loading = false;
+      btn.disabled = false;
+      btn.textContent = '保存到 component_catalog';
+    }
+  });
+
+  /* ---------------- 图标库 ---------------- */
+  function svgToDataUri(svg){
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function toSvgDocument(svg, viewBox){
+    var source = sanitizeSvg(svg).trim();
+    if (!source) return '';
+
+    var root = /<svg\b[^>]*>/i.exec(source);
+    if (root){
+      var openingTag = root[0];
+      var attributes = '';
+      if (!/\sxmlns\s*=/i.test(openingTag)){
+        attributes += ' xmlns="http://www.w3.org/2000/svg"';
+      }
+      if (!/\sviewBox\s*=/i.test(openingTag) && viewBox){
+        attributes += ' viewBox="' + escapeHtml(viewBox) + '"';
+      }
+      if (attributes){
+        source = source.slice(0, root.index) +
+          openingTag.slice(0, -1) + attributes + '>' +
+          source.slice(root.index + openingTag.length);
+      }
+      return source;
+    }
+
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' +
+      escapeHtml(viewBox || '0 0 64 64') + '">' + source + '</svg>';
+  }
+
+  function loadComponent(comp){
+    var catalog = comp.catalog || comp.catalogJson || {};
+    state.svg = sanitizeSvg(comp.svg || catalog.svg || '');
+    state.viewBox = normalizeViewBox(catalog.viewBox, state.svg);
+    state.endpoints = (Array.isArray(catalog.endpoints) ? JSON.parse(JSON.stringify(catalog.endpoints)) : [])
+      .filter(function(ep){ return ep && isFinite(Number(ep.x)) && isFinite(Number(ep.y)); });
+    state.params = Array.isArray(catalog.params) ? JSON.parse(JSON.stringify(catalog.params)) : [];
+
+    $('kind').value = comp.kind || catalog.id || '';
+    $('name').value = comp.name || catalog.name || '';
+    kindEditedManually = false;
+    $('category').value = comp.category || catalog.category || '';
+    renderCategoryOptions();
+    $('description').value = comp.description || catalog.description || '';
+    $('file').value = '';
+    $('fileInfo').textContent = '已载入数据库中的 SVG';
+    $('fileInfo').classList.toggle('visible', Boolean(state.svg));
+    $('addEndpoint').disabled = !state.svg;
+
+    renderCanvas();
+    renderEndpointList();
+    renderPropertyList();
+    updateJsonPreview();
+    window.scrollTo({ top:0, behavior:'smooth' });
+    showToast('已载入「' + (comp.name || comp.kind) + '」，可修改后重新保存', 'ok');
+  }
+
+  function renderTabs(){
+    var tabs = $('tabs');
+    tabs.innerHTML = '';
+    var total = state.groups.reduce(function(sum, g){ return sum + (g.count || (g.components || []).length); }, 0);
+
+    var all = el('button', 'tab' + (state.activeCategory === 'all' ? ' active' : ''), '全部 <span style="opacity:.65">' + total + '</span>');
+    all.addEventListener('click', function(){ state.activeCategory = 'all'; renderTabs(); renderGroups(); });
+    tabs.appendChild(all);
+
+    state.groups.forEach(function(group){
+      var cls = 'tab' + (state.activeCategory === group.category ? ' active' : '');
+      var btn = el('button', cls, escapeHtml(group.categoryName || group.category) + ' <span style="opacity:.65">' + (group.count || 0) + '</span>');
+      btn.addEventListener('click', function(){
+        state.activeCategory = group.category;
+        renderTabs();
+        renderGroups();
+      });
+      tabs.appendChild(btn);
+    });
+  }
+
+  function categoryLabel(category){
+    var group = state.groups.find(function(item){ return item.category === category; });
+    return (group && group.categoryName) || CATEGORY_NAMES[category] || category || '未分类';
+  }
+
+  function componentCard(comp){
+    var catalog = comp.catalog || comp.catalogJson || {};
+    var svg = comp.svg || catalog.svg || '';
+    var points = Array.isArray(catalog.endpoints) ? catalog.endpoints.length : 0;
+
+    var card = el('article', 'comp');
+    var icon = el('div', 'icon');
+    if (svg){
+      var img = document.createElement('img');
+      img.src = svgToDataUri(toSvgDocument(svg, normalizeViewBox(catalog.viewBox, svg)));
+      img.alt = comp.name || comp.kind || 'component';
+      img.loading = 'lazy';
+      icon.appendChild(img);
+    } else {
+      icon.innerHTML = '<span style="color:var(--muted);font-size:12px">无图标</span>';
+    }
+
+    var meta = el('div');
+    meta.innerHTML =
+      '<div class="nm">' + escapeHtml(comp.name || comp.kind) + '</div>' +
+      '<div class="kd">' + escapeHtml(comp.kind) + '</div>' +
+      '<div class="ds">' + escapeHtml(comp.description || catalog.description || '') + '</div>' +
+      '<div class="meta">' +
+        '<span class="pill">' + escapeHtml(categoryLabel(comp.category)) + '</span>' +
+        '<span class="pill">端点 ' + points + '</span>' +
+      '</div>';
+
+    card.appendChild(icon);
+    card.appendChild(meta);
+    card.title = '点击载入编辑器';
+    card.addEventListener('click', function(){ loadComponent(comp); });
+    return card;
+  }
+
+  function renderGroups(){
+    var box = $('groups');
+    box.innerHTML = '';
+
+    var groups = state.activeCategory === 'all'
+      ? state.groups
+      : state.groups.filter(function(g){ return g.category === state.activeCategory; });
+
+    var visible = groups.filter(function(g){ return (g.components || []).length; });
+    if (!visible.length){
+      box.innerHTML = '<div class="empty-lib">暂无元件，上传一个 SVG 试试</div>';
+      return;
+    }
+
+    visible.forEach(function(group){
+      var section = el('div', 'group');
+      var color = colorFromString(group.category);
+      var head = el('div', 'group-head');
+      head.innerHTML =
+        '<span class="dot" style="background:' + color + ';color:' + color + '"></span>' +
+        '<h3>' + escapeHtml(group.categoryName || group.category) + '</h3>' +
+        '<span>' + (group.components || []).length + ' 个</span>';
+      section.appendChild(head);
+
+      var grid = el('div', 'grid');
+      (group.components || []).forEach(function(comp){ grid.appendChild(componentCard(comp)); });
+      section.appendChild(grid);
+      box.appendChild(section);
+    });
+  }
+
+  async function loadCatalog(){
+    var box = $('groups');
+    box.innerHTML = '<div class="empty-lib">加载中…</div>';
+    try {
+      var data = await request('/api/component-catalog/grouped', { method:'GET' });
+      state.groups = Array.isArray(data) ? data : [];
+      var total = state.groups.reduce(function(sum, g){ return sum + (g.count || (g.components || []).length); }, 0);
+      $('totalCount').textContent = total + ' 个元件';
+      renderCategoryOptions();
+      renderTabs();
+      renderGroups();
+    } catch (err){
+      $('totalCount').textContent = '0 个元件';
+      box.innerHTML = '<div class="empty-lib">加载失败：' + escapeHtml(err.message) + '<br><br>请确认后端已启动，且 API 地址正确</div>';
+    }
+  }
+
+  $('refresh').addEventListener('click', loadCatalog);
+
+  $('toggleCategory').addEventListener('click', function(){
+    var addBox = $('categoryAdd');
+    addBox.classList.toggle('visible');
+    if (addBox.classList.contains('visible')) $('newCategory').focus();
+  });
+  $('addCategory').addEventListener('click', function(){
+    var category = $('newCategory').value.trim();
+    if (!category) return showToast('请输入分类名称', 'err');
+    if (category.length > 100) return showToast('分类名称不能超过 100 个字符', 'err');
+    state.customCategories.push(category);
+    renderCategoryOptions();
+    $('category').value = category;
+    $('newCategory').value = '';
+    $('categoryAdd').classList.remove('visible');
+    updateJsonPreview();
+    showToast('分类已添加，保存元件后会写入数据库分类', 'ok');
+  });
+  $('newCategory').addEventListener('keydown', function(event){
+    if (event.key === 'Enter'){
+      event.preventDefault();
+      $('addCategory').click();
+    }
+  });
+  $('addEndpoint').addEventListener('click', function(){
+    var parts = state.viewBox.split(/[\s,]+/).map(Number);
+    addEndpoint(parts[0] + parts[2] / 2, parts[1] + parts[3]);
+  });
+  $('addParam').addEventListener('click', addProperty);
+  $('paramSample').textContent = JSON.stringify(PARAM_SAMPLE, null, 2);
+  $('importParams').addEventListener('click', function(){
+    $('paramFile').click();
+  });
+  $('paramFile').addEventListener('change', function(){
+    importParamsFile(this.files && this.files[0]);
+    this.value = '';
+  });
+  $('parseParams').addEventListener('click', function(){
+    try {
+      var params = parseParamsJson($('paramJsonInput').value);
+      state.params = params;
+      renderPropertyList();
+      updateJsonPreview();
+      showToast('已解析 ' + params.length + ' 个功能参数并更新 JSON 预览', 'ok');
+    } catch (error){
+      showToast(error.message, 'err');
+    }
+  });
+  $('downloadParamSample').addEventListener('click', function(){
+    var blob = new Blob([JSON.stringify(PARAM_SAMPLE, null, 2)], { type:'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = '功能参数示例.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+  ['category','description'].forEach(function(id){
+    $(id).addEventListener('input', updateJsonPreview);
+    $(id).addEventListener('change', updateJsonPreview);
+  });
+  $('name').addEventListener('input', function(){
+    if (!kindEditedManually) $('kind').value = $('name').value.trim() ? kindFromDisplayName($('name').value) : '';
+    updateJsonPreview();
+  });
+  $('name').addEventListener('change', updateJsonPreview);
+  $('kind').addEventListener('input', function(){
+    kindEditedManually = true;
+    updateJsonPreview();
+  });
+  $('kind').addEventListener('change', updateJsonPreview);
+  $('copyJson').addEventListener('click', async function(){
+    try {
+      await navigator.clipboard.writeText($('jsonPreview').textContent);
+      showToast('JSON 已复制', 'ok');
+    } catch (error){
+      showToast('复制失败，请检查浏览器剪贴板权限', 'err');
+    }
+  });
+  $('downloadJson').addEventListener('click', function(){
+    if (!state.svg) return showToast('请先载入 SVG', 'err');
+    var blob = new Blob([$('jsonPreview').textContent], { type:'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = ($('kind').value.trim() || 'component') + '.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+
+  /* ---------------- 初始化 ---------------- */
+  initApiBase();
+  renderCategoryOptions();
+  renderCanvas();
+  renderEndpointList();
+  renderPropertyList();
+  updateJsonPreview();
+  loadCatalog();
+})();
+</script>
+</body>
+</html>

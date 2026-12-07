@@ -9,23 +9,10 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.example</groupId>
-    <artifactId>topo</artifactId>
+    <artifactId>simulation-system</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>topo</name>
-    <description>topo</description>
-    <url/>
-    <licenses>
-        <license/>
-    </licenses>
-    <developers>
-        <developer/>
-    </developers>
-    <scm>
-        <connection/>
-        <developerConnection/>
-        <tag/>
-        <url/>
-    </scm>
+    <name>simulation-system</name>
+    <description>Energy building simulation system backend</description>
     <properties>
         <java.version>17</java.version>
     </properties>
@@ -68,6 +55,7 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
 
     <build>
         <plugins>
@@ -112,6 +100,13 @@
                 </executions>
             </plugin>
         </plugins>
-    </build>
 
+    </build>
+    <profiles>
+        <profile>
+            <id>dev</id>
+            <properties><spring.profiles.active>dev</spring.profiles.active></properties>
+            <activation><activeByDefault>true</activeByDefault></activation>
+        </profile>
+    </profiles>
 </project>

@@ -1,0 +1,30 @@
+# 构建上下文瘦身：只放行打好的 jar，其余源码/IDE 文件不进 Docker daemon。
+# 缺失这个文件时，docker build 会把整个项目（含 target 里几百 MB 中间产物、
+# .idea、.git）打包发给 daemon，构建明显变慢。
+
+# target 下只保留可执行 jar（ENTRYPOINT 用的那个）
+target/*
+!target/simulation-system-0.0.1-SNAPSHOT.jar
+
+# 源码不需要：jar 已经是编译产物
+src/
+pom.xml
+
+# 版本控制与 IDE
+.git
+.gitignore
+.gitattributes
+.idea/
+.vscode/
+.github/
+.screenshots/
+
+# Maven wrapper（jar 已经打好，容器内不编译）
+.mvn/
+mvnw
+mvnw.cmd
+
+# 图片目录单独用 -v 挂载，绝不能打进镜像（否则每次重建都把旧图覆盖回去）
+img/
+
+*.md

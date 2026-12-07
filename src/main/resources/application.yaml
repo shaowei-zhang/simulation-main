@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: simulation-system
+
+  # 所有环境相关配置都走环境变量，冒号后面是「本地开发默认值」。
+  # Spring 的占位符只按第一个冒号切分，所以默认值里可以安全地写 jdbc:postgresql://...
+  # 优先级：命令行参数 > 环境变量 > 这里的默认值。
+  datasource:
+    url: "${DB_URL:jdbc:postgresql://127.0.0.1:5432/postgres}"
+    username: "${DB_USER:postgres}"
+    password: "${DB_PASSWORD:123456}"
+    driver-class-name: org.postgresql.Driver
+
+  jackson:
+    default-property-inclusion: non_null
+
+  servlet:
+    # 元件图片上传大小上限，需与 ImageController 的 MAX_IMAGE_BYTES（12 MB）一致，
+    # 否则大图会被 Spring 默认的 1 MB 限制拦截并返回 413。
+    # nginx 侧还要配 client_max_body_size 16m，否则请求根本到不了这里。
+    multipart:
+      max-file-size: 12MB
+      max-request-size: 16MB
+
+server:
+  # 本地 8085；容器里由 Dockerfile 的 ENV SERVER_PORT=9401 覆盖
+  port: ${SERVER_PORT:8085}
+
+# 元件图片落盘目录。访问地址 /api/images/{文件名} 映射到此目录。
+# 本地：相对路径基于「进程工作目录」解析，必须从 Simulation-System 目录启动
+#       （解析到 后端/img）；从 target/ 启动会跑偏。
+# 容器：Dockerfile 用 ENV APP_IMAGE_DIR 设为绝对路径，不依赖 cwd。
+# 生产务必用绝对路径 —— 相对路径会随启动目录漂移，表现为图片全部 404。
+app:
+  image-dir: "${APP_IMAGE_DIR:../img}"
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    # 生产建议换成 org.apache.ibatis.logging.nologging.NoLoggingImpl：
+    # 默认的 Slf4jImpl 会把每条 SQL 和参数都打进日志，量大且会落库业务数据。
+    log-impl: "${MYBATIS_LOG_IMPL:org.apache.ibatis.logging.slf4j.Slf4jImpl}"

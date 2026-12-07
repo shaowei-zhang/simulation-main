@@ -1,0 +1,74 @@
+# 线上环境配置（profile = dev）。同名键覆盖 application.yaml，其余键仍从它继承。
+#
+# 激活方式（任选其一，缺一不可，否则本文件不会被加载）：
+#   1) 容器：Dockerfile 已加 ENV SPRING_PROFILES_ACTIVE=dev
+#   2) 裸机：java -jar app.jar --spring.profiles.active=dev
+#            或 export SPRING_PROFILES_ACTIVE=dev
+#
+# 下面所有值都写成 ${环境变量:默认值}，冒号后是「直接跑本 profile 时的默认值」，
+# 与线上现状一致。容器里由 Dockerfile 的 ENV 覆盖，改地址不用重新打包。
+# 注意 Spring 占位符只按第一个冒号切分，所以 JDBC URL 里的冒号是安全的。
+
+spring:
+  application:
+    name: simulation-system
+
+  datasource:
+    # 默认值 = 线上库。保留 useUnicode/characterEncoding 防中文乱码。
+    # 修改说明：
+    #   - 移除 autoReconnect=true：PostgreSQL 驱动不原生支持该 MySQL 风格参数，
+    #     且 openGauss/PostgreSQL 生态中已被证实存在静默数据丢失风险。
+    #     连接有效性交由 HikariCP 的 keepalive-time + validation-timeout 管理。
+    #   - useSSL=true 改为 sslmode=require：语义更明确，服务端不支持 SSL 时会快速失败。
+    #     若服务端未开启 SSL，请将 sslmode=require 改为 sslmode=disable，或去掉该参数。
+    #   - 增加 tcpKeepAlive=true：驱动层 TCP 保活，对抗中间网络设备的空闲掐断。
+    #   - 增加 connectTimeout=5：连接建立阶段最多等 5 秒，避免请求线程被长期挂起。
+    #   - 未设置 socketTimeout，避免误伤正常慢查询；如有需要可追加 &socketTimeout=30。
+    url: "${DB_URL:jdbc:postgresql://10.100.23.42:5433/postgres?useUnicode=true&characterEncoding=utf8&sslmode=require&reWriteBatchedInserts=true&tcpKeepAlive=true&connectTimeout=5}"
+    username: "${DB_USER:baker}"
+    password: "${DB_PASSWORD:baker}"
+    driver-class-name: org.postgresql.Driver
+
+    # HikariCP 连接池调优（新增）。
+    # 关键原则：max-lifetime 必须短于 PostgreSQL 及中间链路的「最短空闲超时」，
+    # 并留出至少 30 秒余量。请先用以下 SQL 确认数据库侧实际值：
+    #   SHOW idle_in_transaction_session_timeout;
+    #   SHOW idle_session_timeout;            -- 部分版本/云服务支持
+    #   SHOW tcp_keepalives_idle;
+    # 若应用与数据库之间存在防火墙/NAT/负载均衡/代理，其空闲超时往往更短，也需纳入计算。
+    hikari:
+      max-lifetime: 1740000        # 29 分钟。必须短于数据库/网络链路的最短空闲超时。
+      keepalive-time: 300000       # 5 分钟。主动探活空闲连接，提前清理死连接。
+      validation-timeout: 2000     # 2 秒。出池前验证的最长等待，加速失效连接识别。
+      idle-timeout: 600000         # 10 分钟。闲置过久的连接主动回收。
+      connection-timeout: 3000     # 3 秒。从池中获取连接的最长等待，避免请求线程被长期挂起。
+
+  jackson:
+    default-property-inclusion: non_null
+
+  servlet:
+    # 元件图片上传大小上限，需与 ImageController 的 MAX_IMAGE_BYTES（12 MB）一致，
+    # 否则大图会被 Spring 默认的 1 MB 限制拦截并返回 413。
+    # nginx 侧还要配 client_max_body_size 16m，否则请求根本到不了这里。
+    multipart:
+      max-file-size: 12MB
+      max-request-size: 16MB
+
+server:
+  # 线上 9401（与 nginx 的 proxy_pass 目标端口一致）；容器里可由 SERVER_PORT 覆盖
+  port: ${SERVER_PORT:9401}
+
+# 元件图片落盘目录。访问地址 /api/images/{文件名} 映射到此目录。
+# 默认值 ./img 是相对路径，基于「进程工作目录」解析：
+#   裸机从 /home/baker/apps/simulation-system 启动 -> 落到同级 img/，可用
+#   从别的目录启动 -> 路径漂移，图片全部 404
+# 容器里由 Dockerfile 的 ENV APP_IMAGE_DIR 提供绝对路径，不依赖 cwd。
+app:
+  image-dir: "${APP_IMAGE_DIR:./img}"
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    # 生产建议改成 org.apache.ibatis.logging.nologging.NoLoggingImpl：
+    # 默认的 Slf4jImpl 会把每条 SQL 和参数值都打进日志，量大且会落库业务数据。
+    log-impl: "${MYBATIS_LOG_IMPL:org.apache.ibatis.logging.slf4j.Slf4jImpl}"
