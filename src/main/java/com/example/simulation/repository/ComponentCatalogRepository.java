@@ -46,4 +46,25 @@ public interface ComponentCatalogRepository extends BaseMapper<ComponentCatalog>
         }
         return versions;
     }
+
+    /**
+     * 统计仍引用该图片的记录数。
+     * 删除或替换图标前用它判断图片是否还有别的元件 / 版本在共用，
+     * 避免删掉其它记录仍在使用的图标。
+     *
+     * <p>地址形如 {@code /api/component-images/{id}?v=xxxxxxxx}，这里同时兼容
+     * 不带指纹的裸地址。不能用 {@code LIKE '/api/component-images/1%'} 模糊匹配，
+     * 那样会把 id=12、id=13 一并算进来。
+     */
+    default long countByImageId(Long imageId) {
+        if (imageId == null) {
+            return 0L;
+        }
+        String base = ComponentImageRepository.URL_PREFIX + imageId;
+        Long count = selectCount(new QueryWrapper<ComponentCatalog>()
+                .and(w -> w.eq("image_url", base)
+                        .or()
+                        .likeRight("image_url", base + "?")));
+        return count == null ? 0L : count;
+    }
 }

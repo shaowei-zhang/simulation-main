@@ -57,6 +57,7 @@ public class TopologyService {
     private final TopologyDocumentRepository topologyDocumentRepository;
     private final TopologyDocumentHisRepository topologyDocumentHisRepository;
     private final ComponentCatalogRepository componentCatalogRepository;
+    private final ComponentImageRepository componentImageRepository;
     private final PackagedTopologyRepository packagedTopologyRepository;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -98,14 +99,10 @@ public class TopologyService {
         for (ComponentCatalog entity : componentCatalogRepository.findAllByVersionOrderByKindAsc(resolvedVersion)) {
             byKind.put(componentKindKey(entity), entity);
         }
-        if (!ComponentCatalogRepository.DEFAULT_VERSION.equals(resolvedVersion)) {
-            for (ComponentCatalog entity : componentCatalogRepository.findAllByVersionOrderByKindAsc(
-                    ComponentCatalogRepository.DEFAULT_VERSION)) {
-                byKind.putIfAbsent(componentKindKey(entity), entity);
-            }
-        }
         List<ComponentCatalog> merged = new ArrayList<>(byKind.values());
         merged.sort(Comparator.comparing(entity -> entity.getKind() == null ? "" : entity.getKind()));
+        // 不再打印整份目录：这里的 toString 会带着全部 SVG 走一遍序列化，
+        // 目录越大越慢，且每次请求都往 stdout 刷一遍全量数据。
         return merged.stream().map(this::toComponentCatalogMap).toList();
     }
 
@@ -244,13 +241,10 @@ public class TopologyService {
                 stringValue(catalogJson.get("version"))));
         catalogJson.put("version", version);
 
-        String json;
-        try {
-            json = objectMapper.writeValueAsString(catalogJson);
-        } catch (JsonProcessingException e) {
-            return Map.of("status", "error", "message", "catalogJson is not serializable");
-        }
-
+        // 行级列是权威值：先定稿，再回写进 catalogJson，最后统一序列化。
+        // 旧实现只回写 id / version，漏掉了 name / category / description，
+        // 于是同一元件的两份数据从第一次保存起就分叉：表列改了、JSON 不变，
+        // 而前端读 JSON 的那条路径永远看到旧名字。
         String name = firstNonBlank(
                 stringValue(meta.get("name")),
                 stringValue(catalogJson.get("name")),
@@ -263,6 +257,18 @@ public class TopologyService {
                 stringValue(meta.get("description")),
                 stringValue(catalogJson.get("description")),
                 "");
+        catalogJson.put("name", name);
+        catalogJson.put("category", category);
+        if (description != null) {
+            catalogJson.put("description", description);
+        }
+
+        String json;
+        try {
+            json = objectMapper.writeValueAsString(catalogJson);
+        } catch (JsonProcessingException e) {
+            return Map.of("status", "error", "message", "catalogJson is not serializable");
+        }
 
         Object iconRaw = catalogJson.get("icon");
         Map<?, ?> iconMeta = iconRaw instanceof Map<?, ?> iconMap ? iconMap : Map.of();
@@ -290,6 +296,9 @@ public class TopologyService {
 
         ComponentCatalog entity = componentCatalogRepository.findByKindAndVersion(resolved, version)
                 .orElseGet(ComponentCatalog::new);
+        // 换图前先记住旧地址：setImageUrl 之后就取不到了，
+        // 而旧图要等确认没有其它记录共用才能删。改回 SVG 图标时同样靠它清理。
+        String previousImageUrl = entity.getImageUrl();
         entity.setKind(resolved);
         entity.setName(name);
         entity.setCategory(category);
@@ -308,6 +317,12 @@ public class TopologyService {
             componentCatalogRepository.insert(entity);
         } else {
             componentCatalogRepository.updateById(entity);
+        }
+
+        // 图标被替换（或改回 SVG）后，旧图若没有别的记录引用就删掉，
+        // 否则 component_image 会随每次换图单调增长。
+        if (!Objects.equals(previousImageUrl, entity.getImageUrl())) {
+            releaseIconImage(previousImageUrl);
         }
 
         return Map.of("status", "ok", "kind", resolved, "version", version);
@@ -330,7 +345,9 @@ public class TopologyService {
             String resolvedVersion = normalizeComponentVersion(version);
             return componentCatalogRepository.findByKindAndVersion(resolved, resolvedVersion)
                     .map(entity -> {
+                        String imageUrl = entity.getImageUrl();
                         componentCatalogRepository.deleteById(entity.getId());
+                        releaseIconImage(imageUrl);
                         return Map.<String, Object>of(
                                 "status", "ok", "kind", resolved, "version", resolvedVersion);
                     })
@@ -341,10 +358,34 @@ public class TopologyService {
         if (entities.isEmpty()) {
             return Map.of("status", "not_found", "kind", resolved);
         }
+        List<String> imageUrls = new ArrayList<>();
         for (ComponentCatalog entity : entities) {
+            imageUrls.add(entity.getImageUrl());
             componentCatalogRepository.deleteById(entity.getId());
         }
+        // 全部删完再清理图片：此时引用计数才是准确的
+        for (String imageUrl : imageUrls) {
+            releaseIconImage(imageUrl);
+        }
         return Map.of("status", "ok", "kind", resolved);
+    }
+
+    /**
+     * 释放一张图标：只有在没有任何 component_catalog 记录再引用它时才真正删除。
+     * 同一张图可能被多个元件 / 多个图标版本共用（预置图标就有这种情况），不能见到就删。
+     *
+     * <p>旧版 {@code /api/images/xxx} 地址解析不出主键，会被直接跳过——
+     * 那批文件在迁移时已入库，此处不必也不应回删磁盘。
+     */
+    private void releaseIconImage(String imageUrl) {
+        Long imageId = ComponentImageRepository.parseId(imageUrl);
+        if (imageId == null) {
+            return;
+        }
+        if (componentCatalogRepository.countByImageId(imageId) > 0) {
+            return;
+        }
+        componentImageRepository.deleteById(imageId);
     }
 
     public boolean componentExists(String kind) {
@@ -1052,12 +1093,13 @@ public class TopologyService {
         } catch (JsonProcessingException | IllegalArgumentException e) {
             catalogJson = Map.of();
         }
-        map.put("catalogJson", catalogJson);
+        // 只返回 catalog：catalogJson 与 catalog 内容完全一致，同时返回会让目录接口
+        // 体积翻倍（实测 2.09MB 中约 739KB 是这份重复）。旧前端读 catalogJson 的
+        // 地方已统一改为 catalog 优先、catalogJson 兜底。
+        // 顶层 svg 同样不再返回：它是 catalog.svg 的副本，前端取值链
+        // （catalog.svg → catalogJson.svg → 顶层 svg）永远命中第一个，这份副本只会
+        // 让每行字符串再翻一倍体积。
         map.put("catalog", catalogJson);
-        Object svg = catalogJson.get("svg");
-        if (svg != null) {
-            map.put("svg", svg);
-        }
 
         return map;
     }

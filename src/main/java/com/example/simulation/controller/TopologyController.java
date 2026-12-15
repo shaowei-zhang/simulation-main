@@ -103,6 +103,7 @@ public class TopologyController {
 
     @PostMapping("/topology/save")
     public ApiResponse<?> saveCurrentDiagram(@RequestBody Map<String, Object> payload) {
+        System.out.println(payload);
         return wrapServiceResult(topologyService.saveTopologyDocument(payload));
     }
 

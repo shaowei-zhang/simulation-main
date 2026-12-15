@@ -6,7 +6,7 @@ spring:
   # Spring 的占位符只按第一个冒号切分，所以默认值里可以安全地写 jdbc:postgresql://...
   # 优先级：命令行参数 > 环境变量 > 这里的默认值。
   datasource:
-    url: "${DB_URL:jdbc:postgresql://127.0.0.1:5432/postgres}"
+    url: "${DB_URL:jdbc:postgresql://127.0.0.1:5432/simulation_system}"
     username: "${DB_USER:postgres}"
     password: "${DB_PASSWORD:123456}"
     driver-class-name: org.postgresql.Driver
@@ -25,6 +25,24 @@ spring:
 server:
   # 本地 8085；容器里由 Dockerfile 的 ENV SERVER_PORT=9401 覆盖
   port: ${SERVER_PORT:8085}
+
+  # 元件目录是纯文本（JSON + 内嵌 SVG 片段），压缩比很高（实测 70%~85%）。
+  # 目录接口单次响应在 MB 级别，开启后首屏拉取明显变快。
+  # 若前置 nginx 已启用 gzip，此处不冲突：nginx 见到 Content-Encoding 后不会再压一次。
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/plain,text/css,application/javascript
+    # 小于 1KB 的响应压缩收益抵不过协商开销
+    min-response-size: 1024
+
+  tomcat:
+    # 图纸保存是 application/json，走 Tomcat 的原始 body 读取，不受
+    # spring.servlet.multipart 限制约束。但 Tomcat 在「应用层提前结束响应、
+    # 仍需吞掉剩余请求体」时有 maxSwallowSize（默认仅 2MB），超出会直接断开
+    # 连接，表现为保存失败且日志无业务异常。与 nginx 的 64m 对齐。
+    max-swallow-size: 64MB
+    # 兼容万一有表单提交路径；JSON body 不经过这里。
+    max-http-form-post-size: 64MB
 
 # 元件图片落盘目录。访问地址 /api/images/{文件名} 映射到此目录。
 # 本地：相对路径基于「进程工作目录」解析，必须从 Simulation-System 目录启动

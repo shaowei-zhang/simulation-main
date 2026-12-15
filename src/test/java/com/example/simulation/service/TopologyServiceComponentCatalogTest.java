@@ -2,6 +2,7 @@ package com.example.simulation.service;
 
 import com.example.simulation.entity.ComponentCatalog;
 import com.example.simulation.repository.ComponentCatalogRepository;
+import com.example.simulation.repository.ComponentImageRepository;
 import com.example.simulation.repository.PackagedTopologyRepository;
 import com.example.simulation.repository.TopologyDocumentHisRepository;
 import com.example.simulation.repository.TopologyDocumentRepository;
@@ -29,6 +30,7 @@ class TopologyServiceComponentCatalogTest {
                 mock(TopologyDocumentRepository.class),
                 mock(TopologyDocumentHisRepository.class),
                 catalogRepository,
+                mock(ComponentImageRepository.class),
                 mock(PackagedTopologyRepository.class));
 
         Map<String, Object> result = service.saveComponentCatalog("boiler-copy", Map.of(
@@ -41,5 +43,7 @@ class TopologyServiceComponentCatalogTest {
         verify(catalogRepository).insert(captor.capture());
         assertEquals("锅炉", captor.getValue().getName());
         assertEquals("boiler-copy", captor.getValue().getKind());
+        // catalogJson 与行级列必须同时写入，否则前端读 catalog.name 会拿到旧值
+        assertEquals(true, captor.getValue().getCatalogJson().contains("\"name\":\"锅炉\""));
     }
 }

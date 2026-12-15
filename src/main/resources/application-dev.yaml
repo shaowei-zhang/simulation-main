@@ -24,7 +24,7 @@ spring:
     #   - 增加 tcpKeepAlive=true：驱动层 TCP 保活，对抗中间网络设备的空闲掐断。
     #   - 增加 connectTimeout=5：连接建立阶段最多等 5 秒，避免请求线程被长期挂起。
     #   - 未设置 socketTimeout，避免误伤正常慢查询；如有需要可追加 &socketTimeout=30。
-    url: "${DB_URL:jdbc:postgresql://10.100.23.42:5433/postgres?useUnicode=true&characterEncoding=utf8&sslmode=require&reWriteBatchedInserts=true&tcpKeepAlive=true&connectTimeout=5}"
+    url: "${DB_URL:jdbc:postgresql://10.100.23.42:5433/simulation_system?useUnicode=true&characterEncoding=utf8&sslmode=disable&reWriteBatchedInserts=true&tcpKeepAlive=true&connectTimeout=5}"
     username: "${DB_USER:baker}"
     password: "${DB_PASSWORD:baker}"
     driver-class-name: org.postgresql.Driver
