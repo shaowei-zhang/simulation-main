@@ -195,7 +195,7 @@ public class TopologyService {
     }
 
     public Map<String, Object> getComponentByKind(String kind, String version) {
-        String resolved = ComponentKindAliases.resolve(kind);
+        String resolved = normalizeKind(kind);
         if (resolved.isEmpty()) {
             return Map.of("status", "error", "message", "kind is required");
         }
@@ -217,7 +217,7 @@ public class TopologyService {
      * payload 可直接是元件目录 JSON，也可用 catalogJson 包裹；kind 以路径参数为准。
      */
     public Map<String, Object> saveComponentCatalog(String kind, Map<String, Object> payload) {
-        String resolved = ComponentKindAliases.resolve(kind);
+        String resolved = normalizeKind(kind);
         if (resolved.isEmpty()) {
             return Map.of("status", "error", "message", "kind is required");
         }
@@ -336,7 +336,7 @@ public class TopologyService {
      * 删除元件定义：指定版本时只删该版本，未指定时删除该 kind 的全部版本。
      */
     public Map<String, Object> deleteComponentCatalog(String kind, String version) {
-        String resolved = ComponentKindAliases.resolve(kind);
+        String resolved = normalizeKind(kind);
         if (resolved.isEmpty()) {
             return Map.of("status", "error", "message", "kind is required");
         }
@@ -389,13 +389,13 @@ public class TopologyService {
     }
 
     public boolean componentExists(String kind) {
-        String resolved = ComponentKindAliases.resolve(kind);
+        String resolved = normalizeKind(kind);
         return !resolved.isEmpty()
                 && !componentCatalogRepository.findAllByKindIgnoreCase(resolved).isEmpty();
     }
 
     public boolean componentExists(String kind, String version) {
-        String resolved = ComponentKindAliases.resolve(kind);
+        String resolved = normalizeKind(kind);
         return !resolved.isEmpty()
                 && componentCatalogRepository.findByKindAndVersion(
                         resolved, normalizeComponentVersion(version)).isPresent();
@@ -444,6 +444,11 @@ public class TopologyService {
     private String normalizeComponentVersion(String version) {
         String value = version == null ? "" : version.trim();
         return value.isEmpty() ? ComponentCatalogRepository.DEFAULT_VERSION : value;
+    }
+
+    /** 元件 kind 统一为去首尾空白后的原值：目录里已全部是英文全称，不再做别名映射。 */
+    private String normalizeKind(String kind) {
+        return kind == null ? "" : kind.trim();
     }
 
     private String componentKindKey(ComponentCatalog entity) {
